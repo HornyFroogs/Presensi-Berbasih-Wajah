@@ -10,9 +10,9 @@
 
 Rancangan awal menempatkan kamera, Flask, OpenCV dan satu berkas SQLite di komputer lab. Satu aplikasi Flask menangani akses, pengenalan dan presensi dalam modul terpisah. Untuk satu terminal, rancangan ini memudahkan pengujian tanpa server model tambahan. Pemrosesan gambar selesai sebelum transaksi SQLite dimulai sehingga waktu inferensi tidak memperpanjang kunci penulisan.
 
-**Sudah berjalan** · API terminal, pemeriksaan token, aturan status, pencatatan waktu dan pencegahan duplikasi. Tes mengganti mesin pengenalan dengan objek yang mengembalikan ID sintetis atau alasan penolakan. Server biasa memakai `DisabledRecognizer`.
+**Sudah berjalan** · Portal akun, pendaftaran, verifikasi identitas, riwayat sesuai peran, API terminal, pemeriksaan token, aturan status, pencatatan waktu dan pencegahan duplikasi. Tes mengganti mesin pengenalan dengan objek yang mengembalikan ID sintetis atau alasan penolakan. Server biasa memakai `DisabledRecognizer`.
 
-**Masih dirancang** · Aplikasi terminal, kamera, model pengenalan, penyimpanan referensi, login, pengelolaan akun dan laporan di server. GitHub Pages tetap menjalankan [demo proposal](../index.html) dengan data contoh. Server tidak mengimpor data atau peran dari `localStorage`.
+**Masih dirancang** · Aplikasi terminal, kamera, model pengenalan, penyimpanan referensi, grafik dashboard dan laporan berkala di server. GitHub Pages tetap menjalankan [demo proposal](../index.html) dengan data contoh. Server tidak mengimpor data atau peran dari `localStorage`.
 
 ## Alur pemindaian
 
@@ -58,11 +58,33 @@ flowchart TD
 
 ## Data dan aturan konsistensi
 
-[Skema saat ini](../presensilab/schema.sql) berisi dua tabel. Kunci gabungan pada `attendance` mencegah duplikasi meski dua permintaan datang bersamaan. Tanggal lokal dihitung di zona `Asia/Makassar` dan waktu lengkap disimpan dalam UTC. Sebagai contoh, 15.59.59 UTC dan 16.00.00 UTC pada tanggal yang sama masuk ke dua hari WITA yang berbeda.
+[Skema saat ini](../presensilab/schema.sql) berisi lima tabel. Kunci gabungan pada `attendance` mencegah duplikasi meski dua permintaan datang bersamaan. Tanggal lokal dihitung di zona `Asia/Makassar` dan waktu lengkap disimpan dalam UTC. Sebagai contoh, 15.59.59 UTC dan 16.00.00 UTC pada tanggal yang sama masuk ke dua hari WITA yang berbeda.
 
 ```mermaid
 erDiagram
+    accounts ||--o{ user_sessions : memiliki
+    accounts |o--o| participants : terhubung
     participants ||--o{ attendance : memiliki
+    accounts {
+        integer id PK
+        text username UK
+        text password_hash
+        text role
+        text participant_id FK,UK
+        text name
+        integer registered_at
+        integer verified_by FK
+    }
+    user_sessions {
+        text token_hash PK
+        integer account_id FK
+        integer expires_at
+    }
+    login_failures {
+        text username PK
+        integer attempts
+        integer reset_at
+    }
     participants {
         text id PK
         text status
@@ -75,31 +97,40 @@ erDiagram
     }
 ```
 
-Saat ini `reference_count` hanya angka untuk simulasi. Belum ada tabel gambar atau vektor. Untuk tahap berikutnya, terapkan migrasi berikut sebelum mengaktifkan pendaftaran sungguhan.
+Saat ini `reference_count` hanya angka untuk simulasi. Belum ada tabel gambar atau vektor. Untuk tahap berikutnya, terapkan migrasi berikut sebelum menerima data biometrik.
 
 | Entitas yang direncanakan | Relasi dan aturan |
 | --- | --- |
-| Akun | Username unik, hash kata sandi dan peran. Akun peserta terikat ke satu ID peserta unik. |
 | Referensi wajah | Satu baris per peserta dan slot 1–5, dengan vektor terenkripsi dan versi model. Hitung kelengkapan dari lima slot valid dalam versi yang sama untuk menggantikan angka simulasi. |
 | Persetujuan | Rekam versi pemberitahuan, waktu persetujuan dan pencabutan. Saat dicabut, hentikan pencocokan dan hapus referensi sesuai prosedur retensi. |
 | Keterangan | Kaitkan catatan dengan peserta, tanggal WITA dan admin penulis. |
 | Laporan dan baris laporan | Versi unik per jenis, periode dan kelompok. Simpan salinan isi saat terbit agar perubahan data kemudian tidak mengubah arsip. Catat pengelola dan waktu pemeriksaan. |
 
-## Hak akses yang direncanakan
+## Portal lokal
 
-| Peran | Akses di server |
+Flask merender halaman HTML di komputer lab. Semua formulir POST portal memerlukan token CSRF dari sesi. Akun staf hanya dapat dibuat dari konsol dengan perintah [create-staff](../README.md). API terminal tetap memerlukan token perangkat terpisah.
+
+| Akses | Halaman dan tindakan yang tersedia |
 | --- | --- |
-| Publik | Mengajukan pendaftaran dan membuka informasi proyek |
-| Peserta | Membaca dashboard, riwayat dan laporan milik sendiri berdasarkan sesi |
-| Administrator | Memeriksa pendaftaran, mengelola referensi dan status, melihat riwayat, memberi keterangan dan menerbitkan versi laporan |
-| Pengelola lab | Membaca ringkasan dan riwayat lab, meninjau laporan terbit dan memberi status *Diketahui* |
-| Perangkat terminal | Memicu pemindaian dan menerima hasil terbatas tanpa akses direktori peserta |
+| Publik | `/daftar` dan `/masuk`. Pendaftaran selalu menghasilkan peran peserta dengan status `pending`. |
+| Peserta menunggu | `/` menampilkan status pemeriksaan identitas dan jumlah referensi. |
+| Peserta aktif | `/` menampilkan maksimal 100 catatan pribadi terbaru, difilter dengan ID dari sesi. |
+| Pengelola lab | `/` menampilkan maksimal 100 catatan terbaru seluruh peserta. |
+| Administrator | Akses riwayat lab dan `/peserta`. Dapat memverifikasi identitas, mengaktifkan peserta dengan lima referensi dan menonaktifkan akun peserta. |
+| Semua pengguna yang masuk | `POST /keluar` mencabut sesi di database. |
 
-Pendaftaran dimulai dengan status `pending`. Admin memeriksa identitas, persetujuan dan lima referensi sebelum aktivasi. Peserta `inactive` tidak dapat mencatat kehadiran baru. Riwayat sebelumnya tetap tersedia untuk laporan sesuai masa simpan. Laporan harian, mingguan (Senin–Minggu) dan bulanan memakai batas waktu WITA.
+### Siklus akun
+
+- Pendaftaran menyimpan peserta dan akun dalam satu transaksi. Bila ID atau username sudah dipakai, kedua perubahan dibatalkan. Pendaftaran tidak dapat mengambil alih ID peserta lama yang belum memiliki akun.
+- Admin memeriksa identitas melalui `POST /peserta/<id>/verifikasi`. Kolom `verified_by` mencatat ID admin. Hanya admin dapat memanggil `aktifkan` setelah verifikasi dan lima referensi. Hingga pengambilan wajah tersedia, peserta baru tetap dapat masuk untuk melihat status.
+- Tindakan `nonaktifkan` mencabut seluruh sesi peserta dan memblokir login serta pencatatan presensi baru. Riwayat tetap tersimpan. Mengaktifkan kembali akun memerlukan login baru.
+- SQLite menyimpan hash kata sandi dari Werkzeug dan hash token sesi. Setiap permintaan membaca ulang peran dan status. Sesi berakhir delapan jam setelah login. Lima kegagalan per username dalam jendela lima menit menghentikan percobaan berikutnya hingga jendela berakhir.
+- Aplikasi membuat kunci sesi acak saat mulai jika `PRESENSILAB_SECRET_KEY` tidak disetel. Dalam mode ini, pengguna perlu masuk lagi setelah restart. Simpan kunci persisten di luar repo bila diperlukan. Gunakan `PRESENSILAB_HTTPS=1` hanya ketika portal dilayani melalui HTTPS agar cookie memakai atribut Secure.
+- Saat pertama dijalankan, aplikasi menambah tabel akun, sesi dan percobaan login pada database sebelumnya tanpa mengimpor data dari browser. Tabel `login_failures` terpisah dari akun agar percobaan untuk username yang tidak dikenal juga terhitung.
 
 ## Urutan implementasi dan validasi
 
-1. **Akun dan pendaftaran** · Tambahkan sesi, pemeriksaan peran pada server, persetujuan, penghapusan dan penyimpanan referensi dengan kunci di luar database. Uji bahwa peserta tidak dapat membaca riwayat orang lain.
+1. **Referensi wajah** · Tambahkan persetujuan khusus biometrik, penghapusan dan penyimpanan referensi dengan kunci di luar database. Persetujuan formulir saat ini hanya mencakup data akun fiktif.
 2. **Terminal lokal** · Sambungkan kamera dan model melalui [kontrak pengenalan](../presensilab/recognition.py). Proses frame di memori dan jangan menulis foto, vektor atau token ke log. Uji kamera gagal, wajah tidak dikenal, beberapa wajah dan percobaan memakai foto. Pencocokan identitas saja belum membuktikan kehadiran fisik.
 3. **Dashboard dan laporan** · Hubungkan tampilan lokal ke API berdasarkan sesi. Uji filter tanggal, isolasi data peserta, ekspor CSV, cetak dan pemeriksaan versi yang sudah terbit.
 4. **Evaluasi penelitian** · Sesuai rancangan pada menu *Tentang proyek*, gunakan 20 peserta terdaftar dan 5 orang tidak terdaftar untuk kalibrasi. Uji akhir mencakup 20 terdaftar dan 10 tidak terdaftar dalam 9 kondisi dengan 3 pengulangan, total **810 percobaan**. Pisahkan data uji dari kalibrasi dan simpan hasil percobaan terpisah dari tabel kehadiran agar aturan satu kali sehari tidak menghilangkan pengulangan. Ukur salah terima, salah tolak, salah identifikasi dan waktu respons. Angka tersebut merupakan rencana pengujian.

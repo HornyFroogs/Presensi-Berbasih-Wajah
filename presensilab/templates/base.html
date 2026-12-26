@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Ruang kerja{% endblock %} · PresensiLab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro notices() %}{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% endmacro %}
+{% macro brand() %}
+<div class="brand">
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4">
+    <path d="M4 11V5h6m12 0h6v6M4 21v6h6m12 0h6v-6M11 12v2m10-2v2m-10 5q5 5 10 0"/>
+  </svg>PresensiLab
+</div>
+{% endmacro %}
+{% block body %}
+<header><div class="wrap bar">
+  {{ brand() }}
+  <nav>
+    <a href="{{ url_for('portal.home') }}">Beranda</a>
+    {% if g.user.role == 'admin' %}<a href="{{ url_for('portal.participants') }}">Peserta</a>{% endif %}
+    <form method="post" action="{{ url_for('portal.logout') }}">{{ csrf() }}<button class="outline">Keluar</button></form>
+  </nav>
+</div></header>
+<main class="wrap workspace">
+  <p class="label">{{ {'admin':'Administrator', 'participant':'Peserta', 'manager':'Pengelola lab'}[g.user.role] }} · {{ g.user.username }}</p>
+  {{ notices() }}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
+</body>
+</html>

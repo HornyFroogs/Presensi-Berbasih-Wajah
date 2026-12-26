@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Data peserta{% endblock %}
+{% block content %}
+  <h1>Data peserta</h1>
+  <p>Periksa identitas sebelum verifikasi. Aktivasi membutuhkan lima referensi wajah.</p>
+  <section class="card">
+  {% if people %}
+    <table>
+      <thead><tr><th>Nama dan ID</th><th>Status</th><th>Referensi</th><th>Tindakan</th></tr></thead>
+      <tbody>
+      {% for person in people %}
+        <tr>
+          <td><b>{{ person.name }}</b><small>{{ person.id }}</small></td>
+          <td>{{ {'active':'Aktif','inactive':'Nonaktif','pending':'Menunggu'}[person.status] }}<small>{{ 'Identitas diperiksa' if person.verified_by else 'Belum diperiksa' }}</small></td>
+          <td>{{ person.reference_count }} / 5</td>
+          <td>
+          {% if person.status == 'active' %}{% set action = 'nonaktifkan' %}
+          {% elif not person.verified_by %}{% set action = 'verifikasi' %}
+          {% elif person.reference_count == 5 %}{% set action = 'aktifkan' %}
+          {% else %}{% set action = none %}{% endif %}
+          {% if action %}
+            <form method="post" action="{{ url_for('portal.review', pid=person.id, action=action) }}">{{ csrf() }}
+              <button>{{ action|capitalize }}</button>
+            </form>
+          {% else %}Menunggu referensi{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p>Belum ada peserta yang mendaftar.</p>{% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Daftar' if signup else 'Masuk' }}{% endblock %}
+{% block body %}
+<main class="entry">
+  <aside>
+    {{ brand() }}
+    <img src="{{ url_for('static', filename='scan.svg') }}" alt="" width="370" height="310">
+    <div class="campus"><p class="label">Laboratorium Robotika</p><strong>Rekayasa Sistem Komputer</strong><p>Universitas Muhammadiyah Buton</p></div>
+  </aside>
+  <section class="access">
+    <p class="label">Portal lokal</p>
+    <h1>{{ 'Daftar peserta' if signup else 'Masuk ke akun' }}</h1>
+    <p>{{ 'Gunakan data contoh. Kamera belum aktif.' if signup else 'Gunakan akun PresensiLab untuk melanjutkan.' }}</p>
+    {{ notices() }}
+    <form method="post" class="fields">
+      {{ csrf() }}
+      {% if signup %}
+      <label>Nomor identitas<input name="participant_id" placeholder="RB-021" required pattern="[A-Za-z0-9][A-Za-z0-9\-]{1,31}" maxlength="32" value="{{ request.form.get('participant_id','') }}"></label>
+      <label>Nama lengkap<input name="name" required minlength="2" maxlength="80" autocomplete="name" value="{{ request.form.get('name','') }}"></label>
+      {% endif %}
+      <label>Username<input name="username" required autocomplete="username" maxlength="40" value="{{ request.form.get('username','') }}" {% if signup %}pattern="[a-zA-Z0-9_.\-]{3,40}"{% endif %}>
+      {% if signup %}<small>3–40 karakter berupa huruf, angka, titik, garis bawah atau tanda hubung.</small>{% endif %}</label>
+      <label>Kata sandi<input type="password" name="password" required maxlength="128" autocomplete="{{ 'new-password' if signup else 'current-password' }}" {% if signup %}minlength="12"{% endif %}>
+      {% if signup %}<small>Gunakan 12–128 karakter dan kata sandi khusus uji coba.</small>{% endif %}</label>
+      {% if signup %}
+      <label>Ulangi kata sandi<input type="password" name="confirm" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required> Saya setuju data contoh disimpan untuk verifikasi akun lokal.</label>
+      {% endif %}
+      <button>{{ 'Kirim pendaftaran' if signup else 'Masuk' }} <span aria-hidden="true">→</span></button>
+    </form>
+    {% if signup %}<p>Sudah punya akun? <a href="{{ url_for('portal.login') }}">Masuk</a></p>
+    {% else %}<p>Belum punya akun? <a href="{{ url_for('portal.register') }}">Daftar peserta</a></p>{% endif %}
+  </section>
+</main>
+{% endblock %}
