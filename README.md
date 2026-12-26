@@ -3,7 +3,7 @@
 Sistem presensi wajah untuk Laboratorium Robotika UM Buton. Ada dua bagian yang bisa dijalankan secara terpisah.
 
 - **Demo tampilan** di [index.html](index.html) menyimulasikan empat peran, terminal dan laporan dengan data di browser.
-- **Backend lokal** menjalankan API Flask dan aturan presensi di SQLite. Pengujian memasok hasil pengenalan sintetis. Kamera, YuNet, SFace, login pengguna dan sinkronisasi dashboard masih dalam rancangan.
+- **Portal lokal** menyediakan pendaftaran, login, pemeriksaan identitas oleh admin dan riwayat sesuai peran. Flask menyimpan data di SQLite. Pengujian API terminal memakai hasil pengenalan sintetis. Kamera, YuNet, SFace dan laporan berkala belum terhubung.
 
 [Arsitektur, hak akses dan model data](docs/arsitektur.md) · [Buka diagram SVG](docs/arsitektur.svg)
 
@@ -20,8 +20,23 @@ Gunakan Python 3.11 atau lebih baru dari direktori utama repo. Buat lingkungan v
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
+python -m flask --app presensilab create-staff admin adminlab
+python -m flask --app presensilab create-staff manager pengelola
 python -m flask --app presensilab run --host 127.0.0.1
 ```
+
+Jalankan kedua perintah `create-staff` hanya saat membuat akun staf baru. Masukkan kata sandi uji 12–128 karakter saat diminta. Username terdiri dari 3–40 huruf Latin, angka, titik, garis bawah atau tanda hubung. Tidak ada akun atau kata sandi bawaan.
+
+### Coba portal
+
+1. Buka [portal lokal](http://127.0.0.1:5000/masuk) dan pilih **Daftar peserta**. Gunakan data fiktif.
+2. Masuk dengan akun baru untuk melihat status pendaftaran. Keluar, lalu masuk dengan akun admin.
+3. Pilih **Peserta** dan periksa data sebelum menekan **Verifikasi**. Akun tetap menunggu hingga tersedia lima referensi. Tahap pengambilan wajah belum diimplementasikan. Tes otomatis menyimulasikan kelengkapan referensi untuk memeriksa aktivasi dan penonaktifan.
+4. Masuk sebagai pengelola untuk melihat riwayat lab tanpa akses pengelolaan peserta. Database baru memiliki riwayat kosong.
+
+[Aturan sesi dan hak akses](docs/arsitektur.md#portal-lokal) · [Kode portal](presensilab/portal.py) · [Tes portal](tests/test_portal.py)
+
+### Coba API terminal
 
 Buka [status API](http://127.0.0.1:5000/health). Nilai awal `{"api":"ok","recognition":"disabled"}` berarti Flask berjalan dan kamera belum aktif. Tes memakai database sementara. Server membuat `instance/terminal.sqlite3` saat dijalankan.
 

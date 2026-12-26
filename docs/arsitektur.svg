@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
 <title id="title">Arsitektur PresensiLab</title>
-<desc id="desc">Terminal memanggil Flask. YuNet dan SFace akan mengolah frame lokal. Layanan presensi memeriksa status dan mencatat satu kehadiran per peserta per hari WITA di SQLite. Dashboard dan kamera masih direncanakan.</desc>
+<desc id="desc">Terminal memanggil Flask. YuNet dan SFace akan mengolah frame lokal. Layanan presensi memeriksa status dan mencatat satu kehadiran per peserta per hari WITA di SQLite. Portal lokal menyediakan pendaftaran dan riwayat. Kamera masih direncanakan.</desc>
 <defs>
 <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#176250"/></marker>
 <marker id="future" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#60738c"/></marker>
@@ -19,20 +19,20 @@
 <text x="54" y="200" font-size="16" font-weight="700" fill="#176250" letter-spacing="1.6">01   AKSES LOKAL</text>
 <text x="543" y="200" font-size="16" font-weight="700" fill="#176250" letter-spacing="1.6">02   APLIKASI FLASK</text>
 <text x="1046" y="200" font-size="16" font-weight="700" fill="#176250" letter-spacing="1.6">03   SQLITE</text>
-<rect x="54" y="225" width="340" height="127" rx="15" fill="#fff" stroke="#8294a8" stroke-width="2" stroke-dasharray="7 6"/>
-<text x="76" y="264" font-size="24" font-weight="700" fill="#2f455f" >Dashboard web</text>
+<rect x="54" y="225" width="340" height="127" rx="15" fill="#e1f2e8" stroke="#176250" stroke-width="2"/>
+<text x="76" y="264" font-size="24" font-weight="700" fill="#123e36" >Portal web</text>
 <text x="76" y="299" font-size="19" font-weight="400" fill="#43596c" >Admin, pengelola, peserta</text>
 <text x="76" y="326" font-size="19" font-weight="400" fill="#43596c" >dan pendaftaran publik</text>
-<rect x="543" y="225" width="354" height="127" rx="15" fill="#fff" stroke="#8294a8" stroke-width="2" stroke-dasharray="7 6"/>
-<text x="565" y="264" font-size="24" font-weight="700" fill="#2f455f" >Akun dan laporan</text>
+<rect x="543" y="225" width="354" height="127" rx="15" fill="#e1f2e8" stroke="#176250" stroke-width="2"/>
+<text x="565" y="264" font-size="24" font-weight="700" fill="#123e36" >Akun dan riwayat</text>
 <text x="565" y="299" font-size="19" font-weight="400" fill="#43596c" >Hak akses per peran</text>
-<text x="565" y="326" font-size="19" font-weight="400" fill="#43596c" >Riwayat dan versi laporan</text>
-<rect x="1046" y="225" width="340" height="127" rx="15" fill="#fff" stroke="#8294a8" stroke-width="2" stroke-dasharray="7 6"/>
-<text x="1068" y="264" font-size="24" font-weight="700" fill="#2f455f" >Data administrasi</text>
-<text x="1068" y="299" font-size="19" font-weight="400" fill="#43596c" >Akun, catatan, arsip</text>
-<text x="1068" y="326" font-size="19" font-weight="400" fill="#43596c" >dan referensi terenkripsi</text>
-<path d="M395 289H539" fill="none" stroke="#60738c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#future)" marker-start="url(#backfuture)"/>
-<path d="M898 289H1042" fill="none" stroke="#60738c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#future)" marker-start="url(#backfuture)"/>
+<text x="565" y="326" font-size="19" font-weight="400" fill="#43596c" >Verifikasi peserta</text>
+<rect x="1046" y="225" width="340" height="127" rx="15" fill="#e1f2e8" stroke="#176250" stroke-width="2"/>
+<text x="1068" y="264" font-size="24" font-weight="700" fill="#123e36" >Data administrasi</text>
+<text x="1068" y="299" font-size="19" font-weight="400" fill="#43596c" >Akun dan sesi pengguna</text>
+<text x="1068" y="326" font-size="19" font-weight="400" fill="#43596c" >Batas percobaan login</text>
+<path d="M395 289H539" fill="none" stroke="#176250" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#back)"/>
+<path d="M898 289H1042" fill="none" stroke="#176250" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#back)"/>
 <rect x="54" y="405" width="340" height="146" rx="15" fill="#fff" stroke="#8294a8" stroke-width="2" stroke-dasharray="7 6"/>
 <text x="76" y="444" font-size="24" font-weight="700" fill="#2f455f" >Aplikasi terminal</text>
 <text x="76" y="479" font-size="19" font-weight="400" fill="#43596c" >Kirim perintah pindai</text>
@@ -52,7 +52,7 @@
 <path d="M898 478H1042" fill="none" stroke="#176250" stroke-width="2.5"  marker-end="url(#arrow)" marker-start="url(#back)"/>
 <text x="425" y="460" font-size="17" font-weight="600" fill="#43596c" >Pindai</text>
 <text x="931" y="460" font-size="17" font-weight="600" fill="#176250" >Transaksi</text>
-<path d="M1216 354V401" fill="none" stroke="#60738c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#future)" marker-start="url(#backfuture)"/>
+<path d="M1216 354V401" fill="none" stroke="#176250" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#back)"/>
 <rect x="54" y="614" width="1332" height="216" rx="22" fill="#ebeff2" stroke="none" stroke-width="2" />
 <text x="398" y="654" font-size="16" font-weight="700" fill="#176250" letter-spacing="1.6">04   PENGENALAN WAJAH DI KOMPUTER LAB</text>
 <rect x="78" y="678" width="274" height="126" rx="15" fill="#fff" stroke="#8294a8" stroke-width="2" stroke-dasharray="7 6"/>

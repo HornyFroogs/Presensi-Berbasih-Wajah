@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if pending %}
+  <h1>Status pendaftaran</h1>
+  <section class="card">
+    <h2>{{ g.user.name }} · {{ g.user.participant_id }}</h2>
+    <p>{{ 'Identitas sudah diperiksa administrator.' if g.user.verified_by else 'Identitas menunggu pemeriksaan administrator.' }}</p>
+    <p>Referensi wajah terkumpul <b>{{ g.user.reference_count }} dari 5</b>. Pengambilan wajah belum tersedia di versi ini.</p>
+    <p>Setelah referensi lengkap dan akun diaktifkan, riwayat presensi akan tampil di sini.</p>
+  </section>
+  {% else %}
+  <h1>{{ 'Riwayat saya' if g.user.role == 'participant' else 'Riwayat presensi lab' }}</h1>
+  <p>Hingga 100 catatan terbaru dalam waktu WITA.</p>
+  <section class="card">
+    {% if rows %}
+    <table>
+      <thead><tr><th>Tanggal</th><th>Waktu masuk</th><th>ID peserta</th><th>Nama</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><td>{{ row.local_day }}</td><td>{{ row.local_time }}</td><td>{{ row.participant_id }}</td><td>{{ row.name or '—' }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p>Belum ada presensi yang tercatat.</p>{% endif %}
+  </section>
+  {% endif %}
+{% endblock %}
